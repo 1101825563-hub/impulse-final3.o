@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冲动消费冷静器</title>
+
+  <!-- 中文手写体 -->
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <!-- 韩文字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #FDFD96;
+      padding: 24px;
+    }
+
+    .card {
+      width: 860px;
+      max-width: 95vw;
+      background: #ffd1dc;
+      border-radius: 32px;
+      padding: 42px 34px;
+      text-align: center;
+      border: 4px solid #caf0f8;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .lang-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .lang-btn,
+    .currency-btn,
+    .delete-btn,
+    .main-btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      transition: 0.2s ease;
+    }
+
+    .lang-btn {
+      background: #caf0f8;
+      padding: 10px 18px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .lang-btn:hover,
+    .currency-btn:hover,
+    .main-btn:hover,
+    .delete-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: 42px;
+      color: #333;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      color: #444;
+      margin-bottom: 26px;
+    }
+
+    .amount-box {
+      background: #c1e1c1;
+      border-radius: 22px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+    }
+
+    .amount-box input {
+      width: 75%;
+      max-width: 460px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 3px solid #caf0f8;
+      outline: none;
+      font-size: 20px;
+      text-align: center;
+      background: #fffdfd;
+    }
+
+    .wage-box {
+      background: #ffe4b5;
+      border-radius: 22px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+    }
+
+    .wage-label {
+      font-size: 16px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .wage-box input {
+      width: 65%;
+      max-width: 360px;
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 3px solid #ffd580;
+      outline: none;
+      font-size: 18px;
+      text-align: center;
+      background: #fffdfd;
+    }
+
+    .currency-box {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .currency-btn {
+      background: #ffffff;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      min-width: 90px;
+    }
+
+    .currency-btn.active {
+      background: #caf0f8;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.8);
+    }
+
+    .main-btn {
+      background: #caf0f8;
+      padding: 18px 36px;
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      background: #c1e1c1;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: left;
+      font-size: 22px;
+      line-height: 1.85;
+      color: #333;
+    }
+
+    .history-box {
+      margin-top: 22px;
+      background: #c1e1c1;
+      border-radius: 20px;
+      padding: 14px 16px;
+      text-align: left;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-box h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .history-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .delete-btn {
+      background: #ff7b89;
+      color: white;
+      padding: 6px 10px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .empty-history {
+      color: #555;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        padding: 26px 18px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .subtitle {
+        font-size: 17px;
+      }
+
+      .amount-box input {
+        width: 90%;
+        font-size: 18px;
+      }
+
+      .main-btn {
+        width: 100%;
+        font-size: 21px;
+      }
+
+      .result-box {
+        font-size: 18px;
+      }
+    }
+    /* ── Cooling-Off Modal ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(255,245,248,.92);backdrop-filter:blur(6px);z-index:1000;justify-content:center;align-items:center}
+    .modal-overlay.active{display:flex}
+    .modal-card{background:#fff0f5;border-radius:28px;padding:36px 28px;max-width:420px;width:90%;text-align:center;border:3px solid #ffd1dc;box-shadow:0 16px 48px rgba(0,0,0,.14)}
+    .modal-timer-label{font-size:14px;color:#aaa;margin-bottom:4px}
+    .modal-timer{font-size:72px;font-weight:bold;color:#e08090;line-height:1;margin:6px 0 14px}
+    .modal-msg{font-size:17px;color:#666;min-height:56px;margin-bottom:16px;line-height:1.6}
+    .modal-actions{display:none;flex-direction:column;gap:10px}
+    .modal-actions.show{display:flex}
+    .modal-btn{border:none;cursor:pointer;border-radius:16px;padding:13px 20px;font-size:17px;font-weight:bold;transition:.2s}
+    .modal-btn:hover{transform:translateY(-2px)}
+    .modal-btn-primary{background:#caf0f8}
+    .modal-btn-secondary{background:#c1e1c1}
+
+    /* ── Feature Cards ── */
+    .feature-card{margin-top:22px;background:#fffbf2;border-radius:24px;padding:22px 18px;text-align:left;border:2px solid #fde8c0}
+    .feature-card h2{font-size:19px;color:#333;margin:0 0 5px;text-align:center}
+    .feature-desc{font-size:13px;color:#aaa;text-align:center;margin:0 0 16px;line-height:1.5}
+    .slider-group{margin-bottom:12px}
+    .slider-label{font-size:14px;color:#555;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+    .slider-val{background:#ffd1dc;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:bold;color:#444;min-width:26px;text-align:center}
+    input[type=range]{width:100%;accent-color:#e08090;cursor:pointer}
+    .score-btn{display:block;width:100%;margin-top:12px;border:none;border-radius:16px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer;transition:.2s}
+    .score-btn{background:#ffd1dc}
+    .score-btn:hover{transform:translateY(-1px)}
+    .score-result{display:none;margin-top:12px;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.6;text-align:center;font-weight:bold}
+    .score-result.low{background:#d4edda;color:#2d6a4f}
+    .score-result.mid{background:#fff3cd;color:#856404}
+    .score-result.high{background:#ffd6d6;color:#842029}
+    .score-academic{margin-top:10px;font-size:11px;color:#ccc;font-style:italic;text-align:center;line-height:1.5}
+
+
+    @media (max-width: 768px) {
+      .modal-timer { font-size: 54px; }
+      .feature-card { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="lang-box">
+      <button class="lang-btn" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" onclick="setLang('ko')">한국어</button>
+    </div>
+
+    <h1 id="title">🛒 冲动消费冷静器</h1>
+    <div class="subtitle" id="subtitle">先冷静一下，再决定要不要买</div>
+
+    <div class="amount-box">
+      <input type="number" id="amountInput" placeholder="请输入金额" />
+
+      <div class="currency-box">
+        <button id="cnyBtn" class="currency-btn active" onclick="setCurrency('CNY')">CNY</button>
+        <button id="krwBtn" class="currency-btn" onclick="setCurrency('KRW')">KRW</button>
+      </div>
+    </div>
+
+    <div class="wage-box">
+      <div class="wage-label" id="wageLabel">⏱️ 你的时薪是多少？</div>
+      <input type="number" id="wageInput" placeholder="25" value="25" min="1" />
+    </div>
+
+    <button class="main-btn" id="checkBtn" onclick="calculateResult()">让我清醒一下</button>
+
+    <div class="result-box">
+      <div id="resultText">💡 结果会显示在这里</div>
+    </div>
+
+    <div class="history-box">
+      <h3 id="historyTitle">📝 记录</h3>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="emptyHistory" class="empty-history">还没有记录，快试试看吧～</p>
+    </div>
+
+    <!-- ── Feature 1: Impulse Score ── -->
+    <div class="feature-card" id="scoreCard">
+      <h2 id="scoreTitle">🎯 冲动评分</h2>
+      <p class="feature-desc" id="scoreDesc">根据行为经济学，量化你的冲动程度与决策理性。</p>
+      <div class="slider-group">
+        <div class="slider-label"><span id="lbl-impulse">冲动程度</span><span class="slider-val" id="val-impulse">3</span></div>
+        <input type="range" id="sl-impulse" min="1" max="5" value="3" oninput="document.getElementById('val-impulse').textContent=this.value">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span id="lbl-emotion">情绪状态</span><span class="slider-val" id="val-emotion">3</span></div>
+        <input type="range" id="sl-emotion" min="1" max="5" value="3" oninput="document.getElementById('val-emotion').textContent=this.value">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span id="lbl-necessity">必要程度</span><span class="slider-val" id="val-necessity">3</span></div>
+        <input type="range" id="sl-necessity" min="1" max="5" value="3" oninput="document.getElementById('val-necessity').textContent=this.value">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span id="lbl-priceBurden">价格压力</span><span class="slider-val" id="val-priceBurden">3</span></div>
+        <input type="range" id="sl-priceBurden" min="1" max="5" value="3" oninput="document.getElementById('val-priceBurden').textContent=this.value">
+      </div>
+      <button class="score-btn" id="scoreBtn" onclick="calculateImpulseScore()">计算评分</button>
+      <div class="score-result" id="scoreResult"></div>
+      <p class="score-academic" id="scoreAcademic">本功能通过量化冲动、情绪与感知成本，基于行为经济学支持理性决策。</p>
+    </div>
+
+    <!-- ── Feature 2: Brand Premium Analysis ── -->
+    <div class="feature-card" id="brandCard">
+      <h2 id="brandTitle">💎 品牌溢价分析</h2>
+      <p class="feature-desc" id="brandDesc">品牌溢价是指消费者因品牌价值而支付的额外价格。</p>
+      <div class="slider-group">
+        <input type="text" id="brandInput" placeholder="输入品牌名称 (如 Nike)" style="width:100%; padding:10px 13px; border-radius:13px; border:2px solid #caf0f8; outline:none; font-size:15px; background:#fff;" />
+      </div>
+      <button class="score-btn" id="brandBtn" onclick="analyzeBrandPremium()">分析品牌溢价</button>
+      <div class="score-result" id="brandResult"></div>
+    </div>
+
+    <!-- ── Feature 3: ESG Consumption Reminder ── -->
+    <div class="feature-card" id="esgCard">
+      <h2 id="esgTitle">🌍 ESG消费提醒</h2>
+      <p class="feature-desc" id="esgDesc">ESG指的是可持续消费中的环境、社会和治理因素。</p>
+      <div class="slider-group">
+        <select id="esgSelect" style="width:100%; padding:10px 13px; border-radius:13px; border:2px solid #caf0f8; outline:none; font-size:15px; background:#fff; cursor:pointer;">
+          <option value="fast fashion" id="esgOpt1">快时尚</option>
+          <option value="electronics" id="esgOpt2">电子产品</option>
+          <option value="daily goods" id="esgOpt3">日用品</option>
+        </select>
+      </div>
+      <button class="score-btn" id="esgBtn" onclick="analyzeESG()">ESG 评估</button>
+      <div class="score-result" id="esgResult"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Feature 2: Cooling-Off Timer Modal ── -->
+  <div class="modal-overlay" id="coolingModal">
+    <div class="modal-card">
+      <div style="font-size:34px;margin-bottom:4px">🧘</div>
+      <div class="modal-timer-label" id="modalTimerLabel">冷静倒计时</div>
+      <div class="modal-timer" id="modalTimer">12</div>
+      <div class="modal-msg" id="modalMsg"></div>
+      <div class="modal-actions" id="modalActions">
+        <button class="modal-btn modal-btn-primary"   id="modalContinueBtn" onclick="finishCooling()">继续评估</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYbu-8-LwW09e5h6AjfsNJDhuJJMRHB3g",
+      authDomain: "impulse-final.firebaseapp.com",
+      projectId: "impulse-final",
+      storageBucket: "impulse-final.firebasestorage.app",
+      messagingSenderId: "679892416846",
+      appId: "1:679892416846:web:0755bf4d58c59400f1861f",
+      measurementId: "G-HK5ZRECKVV"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let currentLang = "zh";
+    let currentCurrency = "CNY";
+
+    const rateCnyToKrw = 190;
+    const rateKrwToCny = 0.0053;
+
+
+
+    // Cooling-Off Timer State
+    let coolingData = null;
+    let coolingInterval = null;
+    const coolingMsgs = {
+      zh: [
+        "给自己一个喘息的机会——冲动会消退的。",
+        "如果真的需要，等等也不会让它消失。",
+        "暂停一下，再想想看。",
+        "深呼吸…这笔钱或许有更好的去处。"
+      ],
+      ko: [
+        "잠깐 쉬어가요. 충동은 곧 사라져요.",
+        "정말 필요하다면, 기다려도 괜찮아요.",
+        "멈추고, 다시 생각해 봐요.",
+        "깊게 숨 쉬어보세요. 더 나은 선택이 있을지도요."
+      ]
+    };
+
+    const zhMessagesSmall = [
+      "这点钱都想花？你只是手痒吧😂",
+      "便宜不代表你必须拥有",
+      "你不是需要它，你只是刚好看到它",
+      "现在买是冲动，明天看可能就无感了",
+      "你家里说不定已经有类似的了",
+      "这个快乐可能只能持续三分钟",
+      "买之前先问问：它真的能改变我的生活吗？",
+      "先别急，你的余额还在看着你"
+    ];
+
+    const zhMessagesMedium = [
+      "三天后你还会想买吗？",
+      "你是在买快乐，还是买焦虑？",
+      "这笔钱真的值得你工作这么久吗？",
+      "这钱拿去吃饭会更幸福吧",
+      "你是需要它，还是想安慰自己？",
+      "购物车是给你冷静用的，不是催你付款的",
+      "把它留在购物车里，明天再看一眼",
+      "你买的可能不是商品，是情绪出口"
+    ];
+
+    const zhMessagesLarge = [
+      "这个价格，你确定不后悔？",
+      "这已经不是小可爱消费了，这是大动作",
+      "你是在奖励自己，还是在逃避现实？",
+      "未来的你看到扣款短信会开心吗？",
+      "这笔钱能让你好几天不焦虑了",
+      "这不是“想买”，这已经接近“要冷静一下”了",
+      "如果必须想一晚上，那说明它没有那么必要",
+      "你缺的可能不是这个东西，而是快乐"
+    ];
+
+    const koMessagesSmall = [
+      "이 정도도 사고 싶나요? 그냥 손이 근질근질한 거죠 😂",
+      "싸다고 꼭 필요한 건 아니에요",
+      "필요해서가 아니라 그냥 눈에 들어온 거예요",
+      "오늘은 사고 싶고 내일은 잊을 수도 있어요",
+      "비슷한 거 이미 있을지도 몰라요",
+      "이 행복, 3분도 갈까요?",
+      "이게 진짜 생활을 바꿔줄까요?",
+      "잔액이 조용히 울고 있어요"
+    ];
+
+    const koMessagesMedium = [
+      "3일 뒤에도 사고 싶을까요?",
+      "행복을 사는 걸까요, 스트레스를 사는 걸까요?",
+      "이 가격이 그 노동시간만큼의 가치가 있나요?",
+      "이 돈이면 맛있는 걸 더 먹을 수 있어요",
+      "정말 필요한가요, 아니면 위로가 필요한가요?",
+      "장바구니는 결제용이 아니라 냉정해지라고 있는 거예요",
+      "하루만 더 두고 보세요",
+      "물건이 아니라 감정을 사고 있는 걸 수도 있어요"
+    ];
+
+    const koMessagesLarge = [
+      "이 가격… 정말 후회 안 할 자신 있나요?",
+      "이건 귀여운 소비가 아니라 큰 결심이에요",
+      "보상인가요, 회피인가요?",
+      "결제 문자 와도 웃을 수 있나요?",
+      "며칠은 편하게 지낼 수 있는 돈이에요",
+      "지금 필요한 건 결제가 아니라 심호흡일지도 몰라요",
+      "하룻밤 고민해야 한다면 꼭 필요한 건 아닐 수 있어요",
+      "당신이 필요한 건 물건보다 기분일지도 몰라요"
+    ];
+
+    function applyFont() {
+      if (currentLang === "zh") {
+        document.body.style.fontFamily = "'ZCOOL KuaiLe', cursive";
+      } else {
+        document.body.style.fontFamily = "'Gaegu', cursive";
+      }
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      applyFont();
+      const zh = lang === "zh";
+      document.documentElement.lang = lang;
+      // ── Original elements ──
+      document.getElementById("title").innerText        = zh ? "🛒 冲动消费冷静器"       : "🛒 충동 소비 진정기";
+      document.getElementById("subtitle").innerText     = zh ? "先冷静一下，再决定要不要买" : "잠깐만, 진정하고 생각해요";
+      document.getElementById("amountInput").placeholder= zh ? "请输入金额"              : "금액을 입력하세요";
+      document.getElementById("checkBtn").innerText     = zh ? "让我清醒一下"            : "정신 차리기";
+      document.getElementById("historyTitle").innerText = zh ? "📝 记录"                 : "📝 기록";
+      document.getElementById("wageLabel").innerText    = zh ? "⏱️ 你的时薪是多少？"     : "⏱️ 내 시급은 얼마인가요?";
+      const eh = document.getElementById("emptyHistory");
+      if (eh.style.display !== "none") eh.innerText = zh ? "还没有记录，快试试看吧～" : "아직 기록이 없어요. 한번 해보세요~";
+      // ── Score card ──
+      document.getElementById("scoreTitle").innerText      = zh ? "🎯 冲动评分"    : "🎯 충동 점수";
+      document.getElementById("scoreDesc").innerText       = zh ? "根据行为经济学，量化你的冲动程度与决策理性。" : "행동경제학 기반으로 충동 정도와 결정 합리성을 수치화합니다.";
+      document.getElementById("lbl-impulse").innerText     = zh ? "冲动程度"       : "충동 정도";
+      document.getElementById("lbl-emotion").innerText     = zh ? "情绪状态"       : "감정 상태";
+      document.getElementById("lbl-necessity").innerText   = zh ? "必要程度"       : "필요도";
+      document.getElementById("lbl-priceBurden").innerText = zh ? "价格压力"       : "가격 부담";
+      document.getElementById("scoreBtn").innerText        = zh ? "计算评分"       : "점수 계산";
+      document.getElementById("scoreAcademic").innerText   = zh ? "本功能通过量化冲动、情绪与感知成本，基于行为经济学支持理性决策。" : "충동·감정·지각된 비용을 수치화해 합리적 소비 결정을 지원합니다.";
+      // ── Brand Premium ──
+      document.getElementById("brandTitle").innerText = zh ? "💎 品牌溢价分析" : "💎 브랜드 프리미엄";
+      document.getElementById("brandDesc").innerText  = zh ? "品牌溢价是指消费者因品牌价值而支付的额外价格。" : "브랜드 프리미엄은 브랜드 가치로 인해 소비자가 지불하는 추가 가격을 의미합니다.";
+      document.getElementById("brandInput").placeholder = zh ? "输入品牌名称 (如 Nike)" : "브랜드 입력 (예: Nike)";
+      document.getElementById("brandBtn").innerText   = zh ? "分析品牌溢价" : "프리미엄 분석";
+      // ── ESG ──
+      document.getElementById("esgTitle").innerText = zh ? "🌍 ESG消费提醒" : "🌍 ESG 소비 안내";
+      document.getElementById("esgDesc").innerText  = zh ? "ESG指的是可持续消费中的环境、社会和治理因素。" : "ESG는 지속 가능한 소비에서 환경, 사회, 지배구조 요소를 의미합니다.";
+      document.getElementById("esgOpt1").innerText  = zh ? "快时尚" : "패스트 패션";
+      document.getElementById("esgOpt2").innerText  = zh ? "电子产品" : "전자기기";
+      document.getElementById("esgOpt3").innerText  = zh ? "日用品" : "생활용품";
+      document.getElementById("esgBtn").innerText   = zh ? "ESG 评估" : "ESG 평가";
+      // ── Modal ──
+      document.getElementById("modalTimerLabel").innerText  = zh ? "冷静倒计时"   : "진정 카운트다운";
+      document.getElementById("modalContinueBtn").innerText = zh ? "继续评估"     : "계속 평가하기";
+    }
+
+    function setCurrency(currency) {
+      currentCurrency = currency;
+      document.getElementById("cnyBtn").classList.remove("active");
+      document.getElementById("krwBtn").classList.remove("active");
+
+      if (currency === "CNY") {
+        document.getElementById("cnyBtn").classList.add("active");
+        // Pre-fill wage with CNY default only if still at the other default
+        const w = document.getElementById("wageInput");
+        if (w.value === "10320" || w.value === "") w.value = "25";
+        w.placeholder = "25";
+      } else {
+        document.getElementById("krwBtn").classList.add("active");
+        const w = document.getElementById("wageInput");
+        if (w.value === "25" || w.value === "") w.value = "10320";
+        w.placeholder = "10320";
+      }
+    }
+
+    function getRandomMessage(amount) {
+      let messages;
+
+      if (currentLang === "zh") {
+        if (amount < 100) {
+          messages = zhMessagesSmall;
+        } else if (amount < 500) {
+          messages = zhMessagesMedium;
+        } else {
+          messages = zhMessagesLarge;
+        }
+      } else {
+        if (amount < 10000) {
+          messages = koMessagesSmall;
+        } else if (amount < 50000) {
+          messages = koMessagesMedium;
+        } else {
+          messages = koMessagesLarge;
+        }
+      }
+
+      return messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    function saveToFirebase(data) {
+      db.collection("records").add(data)
+        .then(() => {
+          console.log("保存成功");
+        })
+        .catch((error) => {
+          console.error("保存失败:", error);
+        });
+    }
+
+    function calculateResult() {
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      if (isNaN(amount) || amount <= 0) {
+        document.getElementById("resultText").innerText =
+          currentLang === "zh" ? "请输入正确的金额" : "올바른 금액을 입력하세요";
+        return;
+      }
+      coolingData = { amount };
+      showCoolingModal();
+    }
+
+    function showCoolingModal() {
+      const modal     = document.getElementById("coolingModal");
+      const timerEl   = document.getElementById("modalTimer");
+      const msgEl     = document.getElementById("modalMsg");
+      const actionsEl = document.getElementById("modalActions");
+      modal.classList.add("active");
+      actionsEl.classList.remove("show");
+      let seconds = 12;
+      timerEl.textContent = seconds;
+      const msgs = coolingMsgs[currentLang] || coolingMsgs.zh;
+      let mi = 0;
+      msgEl.textContent = msgs[0];
+      if (coolingInterval) clearInterval(coolingInterval);
+      coolingInterval = setInterval(() => {
+        seconds--;
+        timerEl.textContent = seconds;
+        mi = (mi + 1) % msgs.length;
+        msgEl.textContent = msgs[mi];
+        if (seconds <= 0) {
+          clearInterval(coolingInterval);
+          timerEl.textContent = "✓";
+          msgEl.textContent = currentLang === "zh" ? "冷静时间到！请继续。" : "진정 완료! 이제 계속하세요.";
+          actionsEl.classList.add("show");
+        }
+      }, 1000);
+    }
+
+    function finishCooling() {
+      document.getElementById("coolingModal").classList.remove("active");
+      if (coolingInterval) clearInterval(coolingInterval);
+      _doCalculate();
+    }
+
+
+    function _doCalculate() {
+      const amount = coolingData ? coolingData.amount
+        : parseFloat(document.getElementById("amountInput").value);
+      let convertedAmount = 0, convertedCurrency = "", hourlyWage = 0;
+      if (currentCurrency === "CNY") { convertedAmount = amount * rateCnyToKrw; convertedCurrency = "KRW"; }
+      else                           { convertedAmount = amount * rateKrwToCny; convertedCurrency = "CNY"; }
+      const wv = parseFloat(document.getElementById("wageInput").value);
+      hourlyWage = (!isNaN(wv) && wv > 0) ? wv : (currentCurrency === "CNY" ? 25 : 10320);
+      const workHours = (amount / hourlyWage).toFixed(1);
+      const randomMsg = getRandomMessage(amount);
+      if (currentLang === "zh") {
+        document.getElementById("resultText").innerHTML =
+          `💰 输入金额：${amount.toFixed(2)} ${currentCurrency}<br>` +
+          `🔄 换算金额：${convertedAmount.toFixed(2)} ${convertedCurrency}<br>` +
+          `⏰ 需要工作：${workHours} 小时<br>` +
+          `🧠 随机语录：${randomMsg}`;
+      } else {
+        document.getElementById("resultText").innerHTML =
+          `💰 입력 금액: ${amount.toFixed(2)} ${currentCurrency}<br>` +
+          `🔄 환산 금액: ${convertedAmount.toFixed(2)} ${convertedCurrency}<br>` +
+          `⏰ 필요한 노동 시간: ${workHours}시간<br>` +
+          `🧠 랜덤 멘트: ${randomMsg}`;
+      }
+      document.getElementById("resultText").scrollIntoView({ behavior: "smooth" });
+      addHistory(amount, convertedAmount, convertedCurrency, workHours, randomMsg);
+      saveToFirebase({
+        language: currentLang, inputAmount: amount, inputCurrency: currentCurrency,
+        convertedAmount: Number(convertedAmount.toFixed(2)), convertedCurrency,
+        workHours: Number(workHours), message: randomMsg, createdAt: new Date().toISOString()
+      });
+    }
+
+
+    function addHistory(amount, convertedAmount, convertedCurrency, workHours, message) {
+      const historyList = document.getElementById("historyList");
+      const emptyHistory = document.getElementById("emptyHistory");
+
+      emptyHistory.style.display = "none";
+
+      const li = document.createElement("li");
+
+      const textDiv = document.createElement("div");
+      textDiv.className = "history-text";
+
+      const now = new Date();
+      const timeString = now.toLocaleString();
+
+      if (currentLang === "zh") {
+        textDiv.innerHTML = `
+          ${timeString}<br>
+          ${amount.toFixed(2)} ${currentCurrency} → ${convertedAmount.toFixed(2)} ${convertedCurrency}<br>
+          ${workHours}小时｜${message}
+        `;
+      } else {
+        textDiv.innerHTML = `
+          ${timeString}<br>
+          ${amount.toFixed(2)} ${currentCurrency} → ${convertedAmount.toFixed(2)} ${convertedCurrency}<br>
+          ${workHours}시간｜${message}
+        `;
+      }
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "delete-btn";
+      deleteBtn.innerText = currentLang === "zh" ? "删除" : "삭제";
+
+      deleteBtn.onclick = function () {
+        li.remove();
+        if (historyList.children.length === 0) {
+          emptyHistory.style.display = "block";
+        }
+      };
+
+      li.appendChild(textDiv);
+      li.appendChild(deleteBtn);
+      historyList.prepend(li);
+
+      if (historyList.children.length > 6) {
+        historyList.removeChild(historyList.lastChild);
+      }
+    }
+
+    // ── Feature 1: Impulse Score ──────────────────────────────────────────
+    function calculateImpulseScore() {
+      const impulse     = parseInt(document.getElementById("sl-impulse").value);
+      const emotion     = parseInt(document.getElementById("sl-emotion").value);
+      const necessity   = parseInt(document.getElementById("sl-necessity").value);
+      const priceBurden = parseInt(document.getElementById("sl-priceBurden").value);
+      // Academic formula: impulse(40%) + emotion(20%) + price_burden(20%) + (6-necessity)(20%)
+      const score = (impulse * 0.4) + (emotion * 0.2) + (priceBurden * 0.2) + ((6 - necessity) * 0.2);
+      const s = Math.round(score * 10) / 10;
+      const el = document.getElementById("scoreResult");
+      el.style.display = "block";
+      el.className = "score-result";
+      if (score <= 2.5) {
+        el.classList.add("low");
+        el.textContent = currentLang === "zh"
+          ? `✅ 评分：${s} / 5 — 这次购买相对理性。`
+          : `✅ 점수: ${s} / 5 — 이번 구매는 비교적 이성적이에요.`;
+      } else if (score <= 3.5) {
+        el.classList.add("mid");
+        el.textContent = currentLang === "zh"
+          ? `⚠️ 评分：${s} / 5 — 可以再多想想。`
+          : `⚠️ 점수: ${s} / 5 — 조금 더 생각해보세요.`;
+      } else {
+        el.classList.add("high");
+        el.textContent = currentLang === "zh"
+          ? `🛑 评分：${s} / 5 — 这可能是冲动消费，建议等一等。`
+          : `🛑 점수: ${s} / 5 — 충동 소비일 가능성이 높아요. 잠깐 기다려보세요.`;
+      }
+    }
+
+    // ── Feature 2: Brand Premium Analysis ──
+    function analyzeBrandPremium() {
+      const brand = document.getElementById("brandInput").value.trim().toLowerCase();
+      const el = document.getElementById("brandResult");
+      if (!brand) {
+        el.style.display = "none";
+        return;
+      }
+      
+      const highList = ["apple", "nike", "gucci", "louis vuitton", "lv"];
+      const midList = ["adidas", "samsung", "zara"];
+      
+      let level = "Low";
+      if (highList.includes(brand)) level = "High";
+      else if (midList.includes(brand)) level = "Medium";
+      
+      el.style.display = "block";
+      el.className = "score-result"; // resets class
+      
+      if (level === "High") {
+        el.classList.add("high");
+        el.textContent = currentLang === "zh" ? "⚠️ 该产品可能包含较高的品牌溢价。" : "⚠️ 이 제품은 브랜드 프리미엄이 높을 수 있습니다.";
+      } else if (level === "Medium") {
+        el.classList.add("mid");
+        el.textContent = currentLang === "zh" ? "💡 该产品可能包含一定的品牌溢价。" : "💡 이 제품은 어느 정도의 브랜드 프리미엄이 있을 수 있습니다.";
+      } else {
+        el.classList.add("low");
+        el.textContent = currentLang === "zh" ? "✅ 该产品的品牌溢价相对较低。" : "✅ 이 제품은 브랜드 프리미엄이 비교적 낮습니다.";
+      }
+    }
+
+    // ── Feature 3: ESG Consumption Reminder ──
+    function analyzeESG() {
+      const category = document.getElementById("esgSelect").value;
+      const el = document.getElementById("esgResult");
+      
+      el.style.display = "block";
+      el.className = "score-result"; // resets class
+      
+      if (category === "fast fashion") {
+        el.classList.add("high");
+        el.textContent = currentLang === "zh" ? "⚠️ 此类产品可能有较高的环境影响。" : "⚠️ 이 종류의 제품은 환경적 영향이 클 수 있습니다.";
+      } else if (category === "electronics") {
+        el.classList.add("mid");
+        el.textContent = currentLang === "zh" ? "🔌 这个产品可能涉及资源消耗。" : "🔌 이 제품은 자원 소비와 관련이 있을 수 있습니다.";
+      } else {
+        el.classList.add("low");
+        el.textContent = currentLang === "zh" ? "♻️ 这个产品的环境影响相对较小。" : "♻️ 이 제품은 비교적 환경적 영향이 적습니다.";
+      }
+    }
+
+    applyFont();
+
+  </script>
+</body>
+</html>
